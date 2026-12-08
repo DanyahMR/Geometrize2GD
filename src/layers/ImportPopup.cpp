@@ -72,9 +72,12 @@ bool ImportPopup::init(CCArray* selectedObj) {
     this->m_drawScaleInput->setID("draw-input");
     this->m_drawScaleInput->setPosition({ImportPopup::m_popupSize.width / 2 + 65.f, ImportPopup::m_popupSize.height / 2 - 15.f});
     this->m_drawScaleInput->setVisible(false);
-    this->m_drawScaleInput->getInputNode()->setLabelPlaceholderScale(0.5f);
-    this->m_drawScaleInput->getInputNode()->setMaxLabelScale(0.6f);
-    this->m_drawScaleInput->setDelegate(static_cast<TextInputDelegate*>(this));
+    this->m_drawScaleInput->setCallback([this](std::string const& str) {
+        auto num = utils::numFromString<float>(str);
+        if (num.isOk() && num.unwrap() > 0.f) {
+            this->m_drawScale = num.unwrap();
+        }
+    });
 
     this->m_zLayerInput = TextInput::create(50.f, "Int", "bigFont.fnt");
     this->m_zLayerInput->setCommonFilter(CommonFilter::Int);
@@ -83,9 +86,12 @@ bool ImportPopup::init(CCArray* selectedObj) {
     this->m_zLayerInput->setID("zlayer-input");
     this->m_zLayerInput->setPosition({ImportPopup::m_popupSize.width / 2 - 65.f, ImportPopup::m_popupSize.height / 2 - 15.f});
     this->m_zLayerInput->setVisible(false);
-    this->m_zLayerInput->getInputNode()->setLabelPlaceholderScale(0.6f);
-    this->m_zLayerInput->getInputNode()->setMaxLabelScale(0.6f);
-    this->m_zLayerInput->setDelegate(static_cast<TextInputDelegate*>(this));
+    this->m_zLayerInput->setCallback([this](std::string const& str) {
+        auto num = utils::numFromString<int>(str);
+        if (num.isOk()) {
+            this->m_zOrder = num.unwrap();
+        }
+    });
 
     this->m_mainLayer->addChild(this->m_fileLabel);
     this->m_mainLayer->addChild(this->m_countLabel);
@@ -339,28 +345,5 @@ void ImportPopup::checkAlert(CCObject* sender) {
         );
     } else {
         this->parseAndPlace();
-    }
-}
-
-void ImportPopup::textChanged(CCTextInputNode* p0) {
-    if (p0 == this->m_drawScaleInput->getInputNode()) {
-        auto num = utils::numFromString<float>(p0->getString());
-        if (num.isErr()) {
-            return p0->setLabelNormalColor(ccc3(255, 0, 0));
-        }
-        auto numUn = num.unwrap();
-        if (numUn <= 0) {
-            return p0->setLabelNormalColor(ccc3(255, 0, 0));
-        }
-        p0->setLabelNormalColor(ccc3(255, 255, 255));
-        this->m_drawScale = numUn;
-    } else if (p0 == this->m_zLayerInput->getInputNode()) {
-        auto num = utils::numFromString<int>(p0->getString());
-        if (num.isErr()) {
-            return p0->setLabelNormalColor(ccc3(255, 0, 0));
-        }
-        auto numUn = num.unwrap();
-        p0->setLabelNormalColor(ccc3(255, 255, 255));
-        this->m_zOrder = numUn;
     }
 }
