@@ -193,8 +193,12 @@ void ImportPopup::importJSON(CCObject* sender) {
                 this->m_objsCount++;
             }
 
+            std::string fileName = "file.json";
+            if (auto fn = path.filename()) {
+                fileName = fn->string();
+            }
             auto countText = fmt::format("Objects: {}", this->m_objsCount);
-            auto fileText = fmt::format("File: {}", path.filename().string());
+            auto fileText = fmt::format("File: {}", fileName);
             this->m_countLabel->setString(countText.c_str());
             this->m_fileLabel->setString(fileText.c_str());
             this->m_buttonMenu->getChildByID("import-btn")->setVisible(false);
