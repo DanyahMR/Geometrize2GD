@@ -27,7 +27,7 @@ protected:
     const std::set<int> m_squareTypes = {0, 1, 2};
     const std::set<int> m_validTypes = {5, 3, 4, 32, 8, 16};
     static inline const CCSize m_popupSize = CCSize(385.f, 245.f);
-    async::TaskHolder<Result<std::optional<std::filesystem::path>>> m_pickListener;
+    async::TaskHolder<Result<std::optional<asp::fs::Path>>> m_pickListener;
 
 protected:
     bool init(cocos2d::CCArray* selectedObj);
