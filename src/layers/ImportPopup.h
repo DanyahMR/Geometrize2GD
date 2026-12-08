@@ -10,7 +10,7 @@
 
 using namespace geode::prelude;
 
-class ImportPopup : public geode::Popup, public TextInputDelegate {
+class ImportPopup : public geode::Popup {
 protected:
     int m_zOrder = 0;
     int m_objsCount = 0;
@@ -34,7 +34,6 @@ protected:
     void parseAndPlace();
     void importJSON(cocos2d::CCObject* sender);
     void checkAlert(cocos2d::CCObject* sender);
-    void textChanged(CCTextInputNode* p0) override;
     void rgbToHsv(float fR, float fG, float fB, float& fH, float& fS, float& fV);
 
 public:
