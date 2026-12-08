@@ -1,0 +1,16 @@
+name: Build Geometrize2GD Android64
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: geode-sdk/build-geode-mod@main
+        with:
+          platform: android64
