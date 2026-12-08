@@ -22,7 +22,7 @@ class $modify(MyEditorUI, EditorUI) {
         EditorUI::createMoveMenu();
 
         auto* btn = this->getSpriteButton(
-            ("geometrize2gd.png"_spr).c_str(),
+            "geometrize2gd.png"_spr,
             menu_selector(MyEditorUI::onImgToGD),
             nullptr,
             0.9f
