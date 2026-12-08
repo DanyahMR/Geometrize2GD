@@ -47,7 +47,7 @@ bool ImportPopup::init(CCArray* selectedObj) {
         importJsonSpr, this, menu_selector(ImportPopup::importJSON)
     );
     importJsonBtn->setID("import-btn");
-    importJsonBtn->setPosition(importJsonBtn->getPosition() + ImportPopup::m_popupSize / 2);
+    importJsonBtn->setPosition({ImportPopup::m_popupSize.width / 2, ImportPopup::m_popupSize.height / 2});
 
     auto changeJsonSpr = ButtonSprite::create("Change File");
     auto changeJsonBtn = CCMenuItemSpriteExtra::create(
@@ -118,7 +118,7 @@ void ImportPopup::importJSON(CCObject* sender) {
 
     m_pickListener.spawn(
         file::pick(file::PickMode::OpenFile, options),
-        [this](auto result) {
+        [this](Result<std::optional<asp::fs::Path>> result) {
             if (result.isErr()) {
                 Notification::create(
                     fmt::format("Failed to open file. Error: {}", result.unwrapErr()),
@@ -128,21 +128,16 @@ void ImportPopup::importJSON(CCObject* sender) {
             }
 
             auto val = std::move(result).unwrap();
-            std::filesystem::path path;
-            if constexpr (std::is_same_v<decltype(val), std::optional<std::filesystem::path>>) {
-                if (!val.has_value()) {
-                    Notification::create(
-                        "Failed to open file (Task Cancelled)",
-                        NotificationIcon::Error
-                    )->show();
-                    return;
-                }
-                path = std::move(*val);
-            } else {
-                path = std::move(val);
+            if (!val.has_value()) {
+                Notification::create(
+                    "Failed to open file (Task Cancelled)",
+                    NotificationIcon::Error
+                )->show();
+                return;
             }
 
-            auto pathStr = geode::utils::string::pathToString(path);
+            auto path = std::move(*val);
+            auto pathStr = path.string();
             if (!pathStr.ends_with(".json")) {
                 Notification::create(
                     "Wrong file format. It must be a .json file!",
@@ -199,7 +194,7 @@ void ImportPopup::importJSON(CCObject* sender) {
             }
 
             auto countText = fmt::format("Objects: {}", this->m_objsCount);
-            auto fileText = fmt::format("File: {}", geode::utils::string::pathToString(path.filename()));
+            auto fileText = fmt::format("File: {}", path.filename().string());
             this->m_countLabel->setString(countText.c_str());
             this->m_fileLabel->setString(fileText.c_str());
             this->m_buttonMenu->getChildByID("import-btn")->setVisible(false);
